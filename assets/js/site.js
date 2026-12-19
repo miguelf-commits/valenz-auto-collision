@@ -329,6 +329,9 @@
       if(isFeaturedGallery && pair.featuredWide){
         button.classList.add("ba-card-featured-wide");
       }
+      if(!isFeaturedGallery && pair.wide){
+        button.classList.add("ba-card-wide");
+      }
       button.setAttribute("data-pair-id", pair.id);
       button.id = pair.id;
 

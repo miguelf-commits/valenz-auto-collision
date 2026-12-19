@@ -10,6 +10,8 @@
     ],
     masks: {}, // Privacy redaction is baked into the image assets.
     imageSizes: {
+      "example-22-before-tesla-model-3-white-optimized.jpg": { w: 1000, h: 750 },
+      "example-22-after-tesla-model-3-white-optimized.jpg": { w: 1000, h: 750 },
       "example-19-before-safe.jpg": { w: 600, h: 800 },
       "example-19-after-safe.jpg": { w: 600, h: 800 },
       "example-20-before-safe.jpg": { w: 960, h: 1280 },
@@ -59,6 +61,22 @@
       "example-18-after-white-truck-2-optimized-private.jpg": { w: 480, h: 640 }
     },
     pairs: [
+      {
+        id: "example-22-tesla-model-3-white",
+        wide: true,
+        before: "example-22-before-tesla-model-3-white-optimized.jpg",
+        after: "example-22-after-tesla-model-3-white-optimized.jpg",
+        caption: {
+          en: "White Tesla Model 3 driver-side door and front fender collision repair, before and after.",
+          es: "Tesla Model 3 blanco: reparación de colisión en la puerta del conductor y la salpicadera delantera, antes y después."
+        },
+        alt: {
+          enBefore: "White Tesla Model 3 with crushed driver-side front door, damaged front fender and broken mirror before collision repair at Valenz Autobody in Riverside",
+          enAfter: "White Tesla Model 3 after driver-side door, front fender and mirror collision repair at Valenz Autobody in Riverside",
+          esBefore: "Tesla Model 3 blanco con la puerta delantera del conductor aplastada, la salpicadera delantera dañada y el espejo roto antes de la reparación en Valenz Autobody, Riverside",
+          esAfter: "Tesla Model 3 blanco después de reparar la puerta del conductor, la salpicadera delantera y el espejo en Valenz Autobody, Riverside"
+        }
+      },
       {
         id: "example-2-red-suv",
         before: "example-2-before-red-suv-clean-optimized.jpg",
@@ -240,6 +258,36 @@
         }
       },
       {
+        id: "example-15-black-sedan-rear-left",
+        before: "example-15-before-black-sedan-rear-left-optimized.jpg",
+        after: "example-15-after-black-sedan-rear-left-optimized-private.jpg",
+        caption: {
+          en: "Black sedan rear-left body repair with the quarter-panel area restored and refinished.",
+          es: "Reparación trasera izquierda de sedán negro con el cuarto restaurado y repintado."
+        },
+        alt: {
+          enBefore: "Black sedan rear-left body damage before repair at Valenz Autobody in Riverside",
+          enAfter: "Black sedan after rear-left body repair at Valenz Autobody in Riverside",
+          esBefore: "Sedán negro con daño trasero izquierdo antes de la reparación en Valenz Autobody",
+          esAfter: "Sedán negro después de reparación trasera izquierda en Valenz Autobody"
+        }
+      },
+      {
+        "id": "example-19-black-honda",
+        "before": "example-19-before-safe.jpg",
+        "after": "example-19-after-safe.jpg",
+        "caption": {
+          "en": "Black Honda before-and-after auto body repair.",
+          "es": "Reparación de carrocería de un Honda negro: antes y después."
+        },
+        "alt": {
+          "enBefore": "Black Honda before auto body repair at Valenz Autobody in Riverside",
+          "enAfter": "Black Honda after auto body repair at Valenz Autobody in Riverside",
+          "esBefore": "Honda negro antes de reparar la carrocería en Valenz Autobody, Riverside",
+          "esAfter": "Honda negro después de reparar la carrocería en Valenz Autobody, Riverside"
+        }
+      },
+      {
         id: "example-17-blue-nissan-side-repair",
         layout: "multi",
         label: {
@@ -330,21 +378,6 @@
             }
           }
         ]
-      },
-      {
-        id: "example-15-black-sedan-rear-left",
-        before: "example-15-before-black-sedan-rear-left-optimized.jpg",
-        after: "example-15-after-black-sedan-rear-left-optimized-private.jpg",
-        caption: {
-          en: "Black sedan rear-left body repair with the quarter-panel area restored and refinished.",
-          es: "Reparación trasera izquierda de sedán negro con el cuarto restaurado y repintado."
-        },
-        alt: {
-          enBefore: "Black sedan rear-left body damage before repair at Valenz Autobody in Riverside",
-          enAfter: "Black sedan after rear-left body repair at Valenz Autobody in Riverside",
-          esBefore: "Sedán negro con daño trasero izquierdo antes de la reparación en Valenz Autobody",
-          esAfter: "Sedán negro después de reparación trasera izquierda en Valenz Autobody"
-        }
       },
       {
         id: "example-14-subaru-wrx-gray",
@@ -442,6 +475,7 @@
       {
         "id": "example-20-nissan-quest",
         "layout": "two-before-one-after",
+        "wide": true,
         "label": {
           "en": "Multi-Photo Repair Example",
           "es": "Ejemplo de reparación con varias fotos"
@@ -476,23 +510,7 @@
             }
           }
         ]
-      },
-      {
-        "id": "example-19-black-honda",
-        "before": "example-19-before-safe.jpg",
-        "after": "example-19-after-safe.jpg",
-        "caption": {
-          "en": "Black Honda before-and-after auto body repair.",
-          "es": "Reparación de carrocería de un Honda negro: antes y después."
-        },
-        "alt": {
-          "enBefore": "Black Honda before auto body repair at Valenz Autobody in Riverside",
-          "enAfter": "Black Honda after auto body repair at Valenz Autobody in Riverside",
-          "esBefore": "Honda negro antes de reparar la carrocería en Valenz Autobody, Riverside",
-          "esAfter": "Honda negro después de reparar la carrocería en Valenz Autobody, Riverside"
-        }
       }
-
     ]
   };
 })();
