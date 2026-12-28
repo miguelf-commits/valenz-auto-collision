@@ -10,6 +10,13 @@
     ],
     masks: {}, // Privacy redaction is baked into the image assets.
     imageSizes: {
+      "example-22-before-tesla-model-3-white.jpg": { w: 1200, h: 900 },
+      "example-22-after-tesla-model-3-white-1.jpg": { w: 1200, h: 900 },
+      "example-22-after-tesla-model-3-white-2.jpg": { w: 1200, h: 900 },
+      "example-23-before-camry-hybrid-white.jpg": { w: 1200, h: 900 },
+      "example-23-after-camry-hybrid-white.jpg": { w: 1200, h: 900 },
+      "example-24-before-ford-pickup-gold-safe.jpg": { w: 1200, h: 900 },
+      "example-24-after-ford-pickup-gold-safe.jpg": { w: 943, h: 574 },
       "example-19-before-safe.jpg": { w: 600, h: 800 },
       "example-19-after-safe.jpg": { w: 600, h: 800 },
       "example-20-before-safe.jpg": { w: 960, h: 1280 },
@@ -59,6 +66,74 @@
       "example-18-after-white-truck-2-optimized-private.jpg": { w: 480, h: 640 }
     },
     pairs: [
+      {
+        id: "example-22-tesla-model-3-white",
+        layout: "one-before-two-after",
+        label: {
+          en: "Multi-Photo Repair Example",
+          es: "Ejemplo de Reparación con Varias Fotos"
+        },
+        caption: {
+          en: "White Tesla Model 3 side-impact repair with the crushed doors, front fender, and side mirror restored.",
+          es: "Reparación de impacto lateral en Tesla Model 3 blanco con puertas, salpicadera delantera y espejo restaurados."
+        },
+        images: [
+          {
+            file: "example-22-before-tesla-model-3-white.jpg",
+            stage: "before",
+            alt: {
+              en: "White Tesla Model 3 with crushed doors, fender, and broken mirror before repair",
+              es: "Tesla Model 3 blanco con puertas y salpicadera hundidas y espejo roto antes de la reparación"
+            }
+          },
+          {
+            file: "example-22-after-tesla-model-3-white-1.jpg",
+            stage: "after",
+            alt: {
+              en: "White Tesla Model 3 after side-impact repair at Valenz Autobody in Riverside",
+              es: "Tesla Model 3 blanco después de reparación de impacto lateral en Valenz Autobody, Riverside"
+            }
+          },
+          {
+            file: "example-22-after-tesla-model-3-white-2.jpg",
+            stage: "after",
+            alt: {
+              en: "Passenger side of white Tesla Model 3 after door and fender repair",
+              es: "Lado del pasajero de Tesla Model 3 blanco después de reparar puertas y salpicadera"
+            }
+          }
+        ]
+      },
+      {
+        id: "example-23-camry-hybrid-white",
+        before: "example-23-before-camry-hybrid-white.jpg",
+        after: "example-23-after-camry-hybrid-white.jpg",
+        caption: {
+          en: "White Toyota Camry Hybrid side repair with the scraped rear door, rocker panel, and finish restored.",
+          es: "Reparación lateral de Toyota Camry Hybrid blanco con puerta trasera, estribo y acabado restaurados."
+        },
+        alt: {
+          enBefore: "White Toyota Camry Hybrid with scraped rear door and rocker panel before repair",
+          enAfter: "White Toyota Camry Hybrid after side body repair at Valenz Autobody in Riverside",
+          esBefore: "Toyota Camry Hybrid blanco con puerta trasera y estribo raspados antes de la reparación",
+          esAfter: "Toyota Camry Hybrid blanco después de reparación lateral en Valenz Autobody, Riverside"
+        }
+      },
+      {
+        id: "example-24-ford-pickup-gold",
+        before: "example-24-before-ford-pickup-gold-safe.jpg",
+        after: "example-24-after-ford-pickup-gold-safe.jpg",
+        caption: {
+          en: "Gold Ford pickup rear-end repair with the crushed tailgate and rear bumper restored.",
+          es: "Reparación trasera de camioneta Ford dorada con la tapa de la caja y la defensa restauradas."
+        },
+        alt: {
+          enBefore: "Gold Ford pickup with crushed tailgate and bent rear bumper before repair",
+          enAfter: "Gold Ford pickup after tailgate and rear bumper repair at Valenz Autobody",
+          esBefore: "Camioneta Ford dorada con tapa de la caja hundida y defensa doblada antes de la reparación",
+          esAfter: "Camioneta Ford dorada después de reparar la tapa de la caja y la defensa en Valenz Autobody"
+        }
+      },
       {
         id: "example-2-red-suv",
         before: "example-2-before-red-suv-clean-optimized.jpg",
