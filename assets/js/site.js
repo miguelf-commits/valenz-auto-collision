@@ -295,7 +295,7 @@
   }
 
   function isMultiPhotoPair(pair){
-    return pair && (pair.layout === "multi" || pair.layout === "two-before-one-after") && Array.isArray(pair.images) && pair.images.length > 2;
+    return pair && (pair.layout === "multi" || pair.layout === "two-before-one-after" || pair.layout === "one-before-two-after") && Array.isArray(pair.images) && pair.images.length > 2;
   }
 
   function renderBeforeAfterGallery(){
@@ -322,7 +322,8 @@
     pairs.forEach(function(pair){
       var isFeaturedGallery = gallery.hasAttribute("data-featured-gallery");
       var isMulti = isMultiPhotoPair(pair);
-      var asymmetric = pair.layout === "two-before-one-after";
+      var oneBefore = pair.layout === "one-before-two-after";
+      var asymmetric = oneBefore || pair.layout === "two-before-one-after";
       var button = document.createElement(asymmetric ? "article" : "button");
       if(!asymmetric) button.type = "button";
       button.className = "ba-card" + (isMulti ? " ba-card-multi" : "") + (asymmetric ? " ba-card-asymmetric" : "");
@@ -333,7 +334,7 @@
       button.id = pair.id;
 
       var comparison = document.createElement("div");
-      comparison.className = "ba-comparison" + (isMulti ? " ba-comparison-multi" : "") + (asymmetric ? " ba-comparison-asymmetric" : "");
+      comparison.className = "ba-comparison" + (isMulti ? " ba-comparison-multi" : "") + (asymmetric ? " ba-comparison-asymmetric" : "") + (oneBefore ? " ba-comparison-one-before" : "");
       galleryItems(pair, lang, beforeLabel, afterLabel).forEach(function(item){
         comparison.appendChild(makeImageWrap(item.file, item.alt, item.badge, asymmetric ? {
           openImage: function(){openBeforeAfterModal(pair, item.file);}
@@ -386,7 +387,9 @@
     modalTitle.textContent = pair.label && pair.label[lang] ? pair.label[lang] : title;
     modalImages.innerHTML = "";
     modalImages.classList.toggle("modal-ba-grid-multi", isMulti);
-    modalImages.classList.toggle("modal-ba-grid-asymmetric", pair.layout === "two-before-one-after");
+    var oneBefore = pair.layout === "one-before-two-after";
+    modalImages.classList.toggle("modal-ba-grid-asymmetric", oneBefore || pair.layout === "two-before-one-after");
+    modalImages.classList.toggle("modal-ba-grid-one-before", oneBefore);
     galleryItems(pair, lang, beforeLabel, afterLabel).forEach(function(item){
       modalImages.appendChild(makeImageWrap(item.file, item.alt, item.badge, {
         zoomable: true,
