@@ -47,10 +47,6 @@
     field.value = value;
   }
 
-  function encodedFormData(form){
-    return new URLSearchParams(new FormData(form)).toString();
-  }
-
   function currentLanguage(){
     return (document.documentElement.lang || "en").slice(0, 2);
   }
@@ -542,29 +538,13 @@
         return;
       }
 
-      var netlifyCapture = form.hasAttribute("data-netlify")
-        ? fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: encodedFormData(form)
-        })
-          .then(function(response){
-            if(!response.ok){
-              return { ok: false, attempted: true, reason: "status_" + response.status };
-            }
-            track("form_netlify_capture_success", { language: form.getAttribute("data-language") || "en" });
-            return { ok: true, attempted: true };
-          })
-          .catch(function(error){
-            return {
-              ok: false,
-              attempted: true,
-              reason: error && error.name ? error.name : "network"
-            };
-          })
-        : Promise.resolve({ ok: false, attempted: false });
+      // Saved copy in Netlify Forms (request-backup.js). It covers a FormSubmit outage.
+      var netlifyCapture = (window.saveRequestCopy ? window.saveRequestCopy(form) : Promise.resolve(false))
+        .then(function(saved){ return { ok: saved, attempted: true, reason: "not_confirmed" }; });
+      var emailTimeout = new AbortController();
+      setTimeout(function(){ emailTimeout.abort(); }, 15000);
 
-      var emailDelivery = fetch(endpoint, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } })
+      var emailDelivery = fetch(endpoint, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" }, signal: emailTimeout.signal })
         .then(function(response){
           if(!response.ok){
             return { ok: false, attempted: true, reason: "status_" + response.status };
@@ -592,12 +572,11 @@
             return;
           }
           track("form_submit_error", {reason:"delivery_failed", language:currentLanguage()});
-          track("form_submit_fallback", {
-            provider: form.getAttribute("data-form-provider") || "unknown",
-            language: form.getAttribute("data-language") || "en",
-            email_delivery_requested: Boolean(emailResult.attempted)
-          });
-          form.submit();
+          if(status){
+            status.textContent = form.getAttribute("data-failure-message");
+            status.classList.add("error");
+          }
+          setSubmitting(false);
         });
     });
   });
