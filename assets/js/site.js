@@ -461,8 +461,6 @@
       });
     }
 
-    window.addEventListener("pageshow", function(event){ if(event.persisted) setSubmitting(false); });
-
     form.addEventListener("input", function(){
       if(!started){
         started = true;
@@ -487,7 +485,8 @@
         return;
       }
 
-      var redirect = form.getAttribute("data-thank-you");
+      var endpoint = form.getAttribute("data-form-endpoint") || "";
+      var redirect = form.getAttribute("data-thank-you") || form.getAttribute("action") || "thank-you.html";
       setFormValue(form, "_url", window.location.href);
       setFormValue(form, "lead_summary", [
         "Name: " + (form.elements.full_name && form.elements.full_name.value || ""),
@@ -507,9 +506,13 @@
       }
       setSubmitting(true);
 
-      function success(){
+      function success(details){
+        details = details || {};
         track("form_submit_success", {
-          language: form.getAttribute("data-language") || "en"
+          language: form.getAttribute("data-language") || "en",
+          endpoint_configured: Boolean(endpoint && endpoint.indexOf("[") === -1),
+          netlify_capture: Boolean(details.netlifyCapture),
+          email_delivery_requested: Boolean(details.emailDeliveryRequested)
         });
         track("form_submit", {
           form_name: form.getAttribute("name") || "",
@@ -528,15 +531,53 @@
         window.location.href = redirect;
       }
 
-      var sent = window.sendWebsiteRequest ? window.sendWebsiteRequest(form) : Promise.reject(new Error("not_loaded"));
-      sent.then(success).catch(function(error){
-        track("form_submit_error", {reason:"delivery_failed", detail:error && error.message || "unknown", language:currentLanguage()});
-        if(status){
-          status.textContent = form.getAttribute("data-failure-message");
-          status.classList.add("error");
-        }
+      if(!endpoint || endpoint.indexOf("[") !== -1){
+        track("form_submit_error", {reason:"configuration", language:currentLanguage()});
+        if(status){status.textContent=form.getAttribute("data-failure-message");status.classList.add("error");}
         setSubmitting(false);
-      });
+        return;
+      }
+
+      // Saved copy in Netlify Forms (request-backup.js). It covers a FormSubmit outage.
+      var netlifyCapture = (window.saveRequestCopy ? window.saveRequestCopy(form) : Promise.resolve(false))
+        .then(function(saved){ return { ok: saved, attempted: true, reason: "not_confirmed" }; });
+      var emailTimeout = new AbortController();
+      setTimeout(function(){ emailTimeout.abort(); }, 15000);
+
+      var emailDelivery = fetch(endpoint, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" }, signal: emailTimeout.signal })
+        .then(function(response){
+          if(!response.ok){
+            return { ok: false, attempted: true, reason: "status_" + response.status };
+          }
+          return response.json().then(function(body){return {ok:body.success === true || body.success === "true", attempted:true, reason:"provider_rejected"};});
+        })
+        .catch(function(error){
+          return {
+            ok: false,
+            attempted: true,
+            reason: error && error.name ? error.name : "network"
+          };
+        });
+
+      Promise.all([netlifyCapture, emailDelivery])
+        .then(function(results){
+          var netlifyResult = results[0];
+          var emailResult = results[1];
+          if(netlifyResult.attempted && !netlifyResult.ok){
+            track("form_netlify_capture_error", {reason:netlifyResult.reason || "unknown", language:currentLanguage()});
+          }
+          if(!emailResult.ok){track("form_email_delivery_error", {reason:emailResult.reason || "unknown", language:currentLanguage()});}
+          if(netlifyResult.ok || emailResult.ok){
+            success({ netlifyCapture: netlifyResult.ok, emailDeliveryRequested: emailResult.ok });
+            return;
+          }
+          track("form_submit_error", {reason:"delivery_failed", language:currentLanguage()});
+          if(status){
+            status.textContent = form.getAttribute("data-failure-message");
+            status.classList.add("error");
+          }
+          setSubmitting(false);
+        });
     });
   });
 
