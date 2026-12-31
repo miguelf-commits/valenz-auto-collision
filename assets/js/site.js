@@ -47,10 +47,6 @@
     field.value = value;
   }
 
-  function encodedFormData(form){
-    return new URLSearchParams(new FormData(form)).toString();
-  }
-
   function currentLanguage(){
     return (document.documentElement.lang || "en").slice(0, 2);
   }
@@ -465,6 +461,8 @@
       });
     }
 
+    window.addEventListener("pageshow", function(event){ if(event.persisted) setSubmitting(false); });
+
     form.addEventListener("input", function(){
       if(!started){
         started = true;
@@ -489,8 +487,7 @@
         return;
       }
 
-      var endpoint = form.getAttribute("data-form-endpoint") || "";
-      var redirect = form.getAttribute("data-thank-you") || form.getAttribute("action") || "thank-you.html";
+      var redirect = form.getAttribute("data-thank-you");
       setFormValue(form, "_url", window.location.href);
       setFormValue(form, "lead_summary", [
         "Name: " + (form.elements.full_name && form.elements.full_name.value || ""),
@@ -510,13 +507,9 @@
       }
       setSubmitting(true);
 
-      function success(details){
-        details = details || {};
+      function success(){
         track("form_submit_success", {
-          language: form.getAttribute("data-language") || "en",
-          endpoint_configured: Boolean(endpoint && endpoint.indexOf("[") === -1),
-          netlify_capture: Boolean(details.netlifyCapture),
-          email_delivery_requested: Boolean(details.emailDeliveryRequested)
+          language: form.getAttribute("data-language") || "en"
         });
         track("form_submit", {
           form_name: form.getAttribute("name") || "",
@@ -535,70 +528,15 @@
         window.location.href = redirect;
       }
 
-      if(!endpoint || endpoint.indexOf("[") !== -1){
-        track("form_submit_error", {reason:"configuration", language:currentLanguage()});
-        if(status){status.textContent=form.getAttribute("data-failure-message");status.classList.add("error");}
+      var sent = window.sendWebsiteRequest ? window.sendWebsiteRequest(form) : Promise.reject(new Error("not_loaded"));
+      sent.then(success).catch(function(error){
+        track("form_submit_error", {reason:"delivery_failed", detail:error && error.message || "unknown", language:currentLanguage()});
+        if(status){
+          status.textContent = form.getAttribute("data-failure-message");
+          status.classList.add("error");
+        }
         setSubmitting(false);
-        return;
-      }
-
-      var netlifyCapture = form.hasAttribute("data-netlify")
-        ? fetch("/", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: encodedFormData(form)
-        })
-          .then(function(response){
-            if(!response.ok){
-              return { ok: false, attempted: true, reason: "status_" + response.status };
-            }
-            track("form_netlify_capture_success", { language: form.getAttribute("data-language") || "en" });
-            return { ok: true, attempted: true };
-          })
-          .catch(function(error){
-            return {
-              ok: false,
-              attempted: true,
-              reason: error && error.name ? error.name : "network"
-            };
-          })
-        : Promise.resolve({ ok: false, attempted: false });
-
-      var emailDelivery = fetch(endpoint, { method: "POST", body: new FormData(form), headers: { "Accept": "application/json" } })
-        .then(function(response){
-          if(!response.ok){
-            return { ok: false, attempted: true, reason: "status_" + response.status };
-          }
-          return response.json().then(function(body){return {ok:body.success === true || body.success === "true", attempted:true, reason:"provider_rejected"};});
-        })
-        .catch(function(error){
-          return {
-            ok: false,
-            attempted: true,
-            reason: error && error.name ? error.name : "network"
-          };
-        });
-
-      Promise.all([netlifyCapture, emailDelivery])
-        .then(function(results){
-          var netlifyResult = results[0];
-          var emailResult = results[1];
-          if(netlifyResult.attempted && !netlifyResult.ok){
-            track("form_netlify_capture_error", {reason:netlifyResult.reason || "unknown", language:currentLanguage()});
-          }
-          if(!emailResult.ok){track("form_email_delivery_error", {reason:emailResult.reason || "unknown", language:currentLanguage()});}
-          if(netlifyResult.ok || emailResult.ok){
-            success({ netlifyCapture: netlifyResult.ok, emailDeliveryRequested: emailResult.ok });
-            return;
-          }
-          track("form_submit_error", {reason:"delivery_failed", language:currentLanguage()});
-          track("form_submit_fallback", {
-            provider: form.getAttribute("data-form-provider") || "unknown",
-            language: form.getAttribute("data-language") || "en",
-            email_delivery_requested: Boolean(emailResult.attempted)
-          });
-          form.submit();
-        });
+      });
     });
   });
 
